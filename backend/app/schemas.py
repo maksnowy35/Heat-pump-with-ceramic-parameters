@@ -312,3 +312,12 @@ class CopTPoint(BaseModel):
     p_comp: Num
     valid: int
     blocks: int
+
+
+class ExportRequest(BaseModel):
+    start: datetime
+    minutes: float = Field(30, gt=0, le=24 * 60)
+    kinds: list[Literal["window", "blocks", "cycle", "record"]] = ["window", "blocks", "cycle"]
+    format: Literal["svg", "png", "pdf"] = "svg"
+    lang: Literal["pl", "en"] = "pl"
+    cop: CopParams = CopParams()

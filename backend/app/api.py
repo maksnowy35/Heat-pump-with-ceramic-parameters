@@ -4,15 +4,15 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, HTTPException, Response, UploadFile
 
 from . import __version__, store
-from .core import cop, dataset, modbus, ntc, phases, regenerator, series, window, windows
+from .core import cop, dataset, exports, modbus, ntc, phases, regenerator, series, window, windows
 from .schemas import (
     Block, BlocksRequest, BlocksResponse, BlockSummary, CandidateOut, CheckRequest, CopParams,
     CoverageOut, CumulativeRequest, CumulativeResponse, CycleTotals, DatasetInfo, Gap, PhasePlan,
     PhasePreview, PhaseSuggestion, Segment, WindowRequest, WindowResponse,
-    CopTPoint, CopTRequest, FrameByte, ModbusExchange, ModbusRead, ModbusScan, ModbusStatus, ModbusWrite,
+    CopTPoint, CopTRequest, ExportRequest, FrameByte, ModbusExchange, ModbusRead, ModbusScan, ModbusStatus, ModbusWrite,
     NtcModel, NtcReading, NtcRequest, NtcResponse, RegeneratorRequest, RegeneratorResponse, RegeneratorRow,
     ScanHit,
 )
@@ -390,3 +390,30 @@ def regenerator_calc(req: RegeneratorRequest):
         captured_tau=series.values(1 - np.exp(-tt / res.tau), 4),
         captured_bed=series.values(1 - np.exp(-tt / res.tau_bed), 4),
     )
+
+
+# ---------------------------------------------------------------- exports
+
+def _download(data: bytes, media: str, filename: str) -> Response:
+    return Response(content=data, media_type=media,
+                    headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+
+
+@router.post("/datasets/{ds_id}/export/figures")
+def export_figures(ds_id: str, req: ExportRequest):
+    ds = _ds(ds_id)
+    start = pd.Timestamp(req.start).tz_localize(None)
+    _window(ds.frame, start, req.minutes)          # 422 when the window is not in the record
+    data = exports.figures_zip(ds.frame, ds.name, start, req.minutes, list(req.kinds), req.format, req.lang,
+                               _settings(req.cop), __version__)
+    return _download(data, "application/zip", f"figures_{start:%Y%m%d_%H%M%S}_{req.lang}.zip")
+
+
+@router.post("/datasets/{ds_id}/export/xlsx")
+def export_xlsx(ds_id: str, req: ExportRequest):
+    ds = _ds(ds_id)
+    start = pd.Timestamp(req.start).tz_localize(None)
+    _window(ds.frame, start, req.minutes)
+    data = exports.workbook(ds.frame, ds.name, start, req.minutes, _settings(req.cop), __version__)
+    return _download(data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                     f"cop_{start:%Y%m%d_%H%M%S}.xlsx")
