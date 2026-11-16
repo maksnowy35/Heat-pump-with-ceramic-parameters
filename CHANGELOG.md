@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0]
+
+### Added
+- figures in the style of the thesis for the current view, one ZIP with the data behind them
+  (`POST /api/v1/datasets/{id}/export/figures`): window (T, RH, i, pressures, running COP), COP blocks, the 2 × 2
+  figure of one cycle, the whole record; SVG, PNG (200 dpi) or PDF; labels in Polish or English; `parameters.txt`
+  with the calculation mode and constants
+- Excel export of a window (`POST /api/v1/datasets/{id}/export/xlsx`): summary with a chart, block table with the
+  untrusted blocks greyed out, window time series
+- export panel on the window, cycle, COP and whole-record pages
+- command line for batch work without the browser: `python -m app.cli summary | windows | cop | figures`
+
 ## [0.2.0]
 
 ### Added

@@ -35,6 +35,7 @@ switchable mode.
 | **NTC characteristic** | Current or resistance to temperature: the datasheet table, Beta and Steinhart–Hart fits, B constants. | `NTC5k_characterisitc.py` |
 | **Modbus RTU** | Find the controller on the RS-485 bus, read and write registers, every frame byte by byte with its CRC. A simulated controller when no port is configured. | `szukanie_modnusa.py`, `Zmiana_rejestrow.py` |
 | **Ceramic regenerator** | Channel geometry, heat transfer, pressure drop, fan power and time constants of the blocks, next to the values printed in the thesis. | section 4.4 of the thesis |
+| **Figures and data** | The figures of any view in the style of the thesis (SVG/PNG/PDF, Polish or English labels) with their CSV data, or the COP results in Excel. Also from the command line. | the `python_test/runN` output folders |
 | **Device and Model** | Schematics of the unit, the R290 circuit, one cycle and the measuring chain; the calculation chain, the audit and the sources. | figures of the thesis and the paper |
 
 <p align="center"><img src="docs/img/window.png" alt="30-minute window" width="900"></p>
@@ -117,6 +118,16 @@ npm ci
 npx ng serve --proxy-config proxy.conf.json   # http://localhost:4200
 ```
 
+The same analysis from the command line, for batch work on report files:
+
+```bash
+cd backend
+python -m app.cli summary report1.xlsx report2.xlsx
+python -m app.cli windows report1.xlsx report2.xlsx -n 8
+python -m app.cli cop report1.xlsx --start "02.03.2025 07:54:29" --mode corrected
+python -m app.cli figures report1.xlsx --start "02.03.2025 07:54:29" -o figures/ --format png --lang pl
+```
+
 The Modbus tool talks to a simulated controller unless the API is started with a serial port:
 
 ```bash
@@ -150,13 +161,16 @@ Everything is plain JSON under `/api/v1` (OpenAPI docs at `/docs`):
 | `POST /ntc` | NTC characteristic |
 | `GET /modbus`, `POST /modbus/read`, `/write`, `/scan` | Modbus RTU |
 | `POST /regenerator` | ceramic regenerator |
+| `POST /datasets/{id}/export/figures`, `…/export/xlsx` | figures (ZIP) and Excel workbook of a window |
 
 Every COP endpoint takes `"cop": {"mode": "scripts" | "corrected"}`.
 
 ## Layout
 
 ```
-backend/app/core     psychro, dataset, cop, window, windows, phases, r290, ntc, modbus, regenerator, synthetic
+backend/app/core     psychro, dataset, cop, window, windows, phases, r290, ntc, modbus, regenerator,
+                     figures, exports, synthetic
+backend/app/cli.py   command line
 backend/app/data     device, NTC table, values printed in the thesis
 backend/tests        pytest, values checked against the thesis and the scripts
 frontend/src/app     pages per tool, shared chart and info components
