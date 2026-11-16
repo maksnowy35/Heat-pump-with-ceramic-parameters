@@ -12,13 +12,14 @@ import {
 } from '../../core/palette';
 import { Band, ChartView, Series } from '../../shared/chart';
 import { DatasetBar } from '../../shared/dataset-bar';
+import { ExportPanel } from '../../shared/export-panel';
 import { ToolHead } from '../../shared/tool-head';
 
 type Result = { state: 'loading' } | { state: 'ok'; data: CumulativeResponse } | { state: 'error'; message: string };
 
 @Component({
   selector: 'app-overview',
-  imports: [ChartView, DatasetBar, ToolHead],
+  imports: [ChartView, DatasetBar, ToolHead, ExportPanel],
   template: `
     <app-tool-head id="overview" />
     <app-dataset-bar />
@@ -49,6 +50,7 @@ type Result = { state: 'loading' } | { state: 'ok'; data: CumulativeResponse } |
         Where the compressor stops, the suction and discharge pressures meet at the saturation pressure of the room temperature;
         the COP is not computed there. Times are hours from {{ c.origin.replace('T', ' ') }}.
       </p>
+      <app-export-panel [kinds]="['record']" [start]="c.origin" [minutes]="60" />
     }
   `,
 })

@@ -12,6 +12,7 @@ import { points, supplyBands, xAxis } from '../../core/plots';
 import { Selection } from '../../core/selection';
 import { ChartView, Series } from '../../shared/chart';
 import { DatasetBar } from '../../shared/dataset-bar';
+import { ExportPanel } from '../../shared/export-panel';
 import { ToolHead } from '../../shared/tool-head';
 import { WindowPicker } from '../../shared/window-picker';
 
@@ -19,7 +20,7 @@ type Result = { state: 'loading' } | { state: 'ok'; data: WindowResponse } | { s
 
 @Component({
   selector: 'app-cycle',
-  imports: [ChartView, DatasetBar, ToolHead, WindowPicker],
+  imports: [ChartView, DatasetBar, ToolHead, WindowPicker, ExportPanel],
   templateUrl: './cycle.html',
 })
 export class CyclePage {

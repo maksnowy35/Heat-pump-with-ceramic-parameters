@@ -57,3 +57,5 @@
     }
   </section>
 </div>
+
+@if (data(); as d) { <app-export-panel [kinds]="['cycle']" [start]="d.start" [minutes]="2" /> }

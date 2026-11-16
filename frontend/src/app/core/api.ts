@@ -88,4 +88,17 @@ export class Api {
   regenerator(req: RegeneratorRequest): Observable<RegeneratorResponse> {
     return this.http.post<RegeneratorResponse>(`${this.base}/regenerator`, req);
   }
+
+  exportFile(id: string, kind: 'figures' | 'xlsx', body: ExportBody): Observable<Blob> {
+    return this.http.post(`${this.base}/datasets/${id}/export/${kind}`, body, { responseType: 'blob' });
+  }
+}
+
+export interface ExportBody {
+  start: string;
+  minutes: number;
+  kinds: string[];
+  format: 'svg' | 'png' | 'pdf';
+  lang: 'pl' | 'en';
+  cop: CopParams;
 }

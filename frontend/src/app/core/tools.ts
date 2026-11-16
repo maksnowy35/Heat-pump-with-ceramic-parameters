@@ -254,6 +254,24 @@ export const TOOLS: ToolInfo[] = [
     ],
     scripts: ['section 4.4 of the thesis (calculated by hand)'],
   },
+  {
+    id: 'export',
+    title: 'Figures and data',
+    route: '/window',
+    group: 'analysis',
+    lead: 'The figures of this view in the style of the thesis, with the data behind them, or the results in Excel.',
+    what:
+      'Every plotting script wrote its SVG files into a new python_test/runN folder. Here the same figures come as one ZIP, ' +
+      'labelled in Polish for the thesis or in English for a paper, together with the CSV data and the parameters used.',
+    how: [
+      'Window: temperatures, humidity, enthalpy, pressures and the running COP, one figure each.',
+      'Blocks: the COP comparison figure – blue without, green with the constant power, red the compressor power, dotted the untrusted blocks.',
+      'Cycle: the 2 × 2 figure of one 120 s cycle. Record: running COP, T3 and the pressures over the whole record.',
+      'SVG for editing, PNG at 200 dpi, or PDF. parameters.txt records the calculation mode and the constants.',
+      'Excel: a summary with a chart, the block table (untrusted blocks greyed) and the window time series.',
+    ],
+    scripts: ['the python_test/runN folders of every plotting script'],
+  },
 ];
 
 export function tool(id: string): ToolInfo {

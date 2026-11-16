@@ -11,6 +11,7 @@ import { COP_COLOR, COP_TOTAL_COLOR, POWER_COLOR, STEEL } from '../../core/palet
 import { Selection } from '../../core/selection';
 import { ChartView, Series, steps } from '../../shared/chart';
 import { DatasetBar } from '../../shared/dataset-bar';
+import { ExportPanel } from '../../shared/export-panel';
 import { ToolHead } from '../../shared/tool-head';
 import { WindowPicker } from '../../shared/window-picker';
 import { RouterLink } from '@angular/router';
@@ -24,7 +25,7 @@ type Result<T> = { state: 'loading' } | { state: 'ok'; data: T } | { state: 'err
 
 @Component({
   selector: 'app-cop',
-  imports: [ChartView, DatasetBar, ToolHead, WindowPicker, RouterLink],
+  imports: [ChartView, DatasetBar, ToolHead, WindowPicker, RouterLink, ExportPanel],
   templateUrl: './cop.html',
 })
 export class CopPage {

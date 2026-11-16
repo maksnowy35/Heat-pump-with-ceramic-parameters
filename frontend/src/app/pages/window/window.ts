@@ -14,6 +14,7 @@ import { mean, points, xAxis } from '../../core/plots';
 import { Selection } from '../../core/selection';
 import { ChartView, Series } from '../../shared/chart';
 import { DatasetBar } from '../../shared/dataset-bar';
+import { ExportPanel } from '../../shared/export-panel';
 import { ToolHead } from '../../shared/tool-head';
 import { WindowPicker } from '../../shared/window-picker';
 
@@ -25,7 +26,7 @@ const I = ['i_1', 'i_2', 'i_3', 'i_4', 'i_5'];
 
 @Component({
   selector: 'app-window',
-  imports: [ChartView, DatasetBar, ToolHead, WindowPicker],
+  imports: [ChartView, DatasetBar, ToolHead, WindowPicker, ExportPanel],
   templateUrl: './window.html',
 })
 export class WindowPage {
