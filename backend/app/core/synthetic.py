@@ -82,7 +82,7 @@ def generate(start: str = START, days: float = 4.0, dt: float = 2.0, seed: int =
     shape /= 0.8 + 0.4 * 12 / 60 * (1 - np.exp(-5))
     i_out = psychro.enthalpy(t_out, rh_out)
     i_in = psychro.enthalpy(t_in, 0.31)
-    di_regen = 0.86 * (i_in - i_out)            # regenerator alone, compressor off
+    di_regen = 0.97 * (i_in - i_out)            # regenerator alone, compressor off
     di = np.where(on, di_mean, di_regen) * shape + rng.normal(0, 0.25, n)
 
     # point 3 - outdoor side; point 2 - supply side of the indoor exchanger

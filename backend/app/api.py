@@ -7,12 +7,13 @@ import pandas as pd
 from fastapi import APIRouter, File, HTTPException, Response, UploadFile
 
 from . import __version__, store
-from .core import cop, dataset, exports, modbus, ntc, phases, regenerator, series, window, windows
+from .core import cop, dataset, effectiveness, exports, modbus, ntc, phases, regenerator, series, uncertainty, window, windows
 from .schemas import (
     Block, BlocksRequest, BlocksResponse, BlockSummary, CandidateOut, CheckRequest, CopParams,
     CoverageOut, CumulativeRequest, CumulativeResponse, CycleTotals, DatasetInfo, Gap, PhasePlan,
     PhasePreview, PhaseSuggestion, Segment, WindowRequest, WindowResponse,
-    CopTPoint, CopTRequest, ExportRequest, FrameByte, ModbusExchange, ModbusRead, ModbusScan, ModbusStatus, ModbusWrite,
+    BudgetRow, CopTPoint, CopTRequest, EffectivenessPeriod, EffectivenessRequest, EffectivenessResponse,
+    ExportRequest, FrameByte, MonteCarloOut, UncertaintyRequest, UncertaintyResponse, ModbusExchange, ModbusRead, ModbusScan, ModbusStatus, ModbusWrite,
     NtcModel, NtcReading, NtcRequest, NtcResponse, RegeneratorRequest, RegeneratorResponse, RegeneratorRow,
     ScanHit,
 )
@@ -246,10 +247,15 @@ def cop_vs_tout(ds_id: str, req: CopTRequest):
         w = df.loc[t0: t0 + pd.Timedelta(minutes=req.minutes)]
         if w.empty:
             continue
-        s = cop.block_summary(cop.blocks(w, _settings(req.cop)))
+        st = _settings(req.cop)
+        s = cop.block_summary(cop.blocks(w, st))
+        try:
+            u_rel = uncertainty.gum(w, st).u_rel
+        except ValueError:
+            u_rel = None
         out.append(CopTPoint(start=t0.isoformat(), t_out=_num(s["t_out"]), cop=_num(s["cop"]),
                              cop_total=_num(s["cop_total"]), p_comp=_num(s["p_comp"]),
-                             valid=s["valid"], blocks=s["blocks"]))
+                             valid=s["valid"], blocks=s["blocks"], u_rel=_num(u_rel)))
     return sorted(out, key=lambda p: (p.t_out is None, p.t_out))
 
 
@@ -417,3 +423,44 @@ def export_xlsx(ds_id: str, req: ExportRequest):
     data = exports.workbook(ds.frame, ds.name, start, req.minutes, _settings(req.cop), __version__)
     return _download(data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                      f"cop_{start:%Y%m%d_%H%M%S}.xlsx")
+
+
+# ---------------------------------------------------------------- uncertainty, effectiveness
+
+@router.post("/datasets/{ds_id}/uncertainty", response_model=UncertaintyResponse)
+def window_uncertainty(ds_id: str, req: UncertaintyRequest):
+    df = _ds(ds_id).frame
+    w = _window(df, req.start, req.minutes)
+    st = _settings(req.cop)
+    ins = uncertainty.Instruments(**req.instruments.model_dump())
+    try:
+        b = uncertainty.gum(w, st, ins)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
+    mc = uncertainty.monte_carlo(w, st, ins, req.n)
+    hours = (w.index[-1] - w.index[0]).total_seconds() / 3600
+    return UncertaintyResponse(
+        q_kwh=b.q_kwh, w_kwh=b.w_kwh, heating_kw=b.q_kwh / hours if hours > 0 else 0.0,
+        cop=b.cop, cop_comp=b.cop_comp, u_rel=b.u_rel, u_rel_comp=b.u_rel_comp, u_rel_q=b.u_rel_q,
+        rows=[BudgetRow(**{k: r[k] for k in BudgetRow.model_fields}) for r in b.rows],
+        monte_carlo=MonteCarloOut(**mc.__dict__),
+    )
+
+
+@router.post("/datasets/{ds_id}/effectiveness", response_model=EffectivenessResponse)
+def regenerator_effectiveness(ds_id: str, req: EffectivenessRequest):
+    df = _ds(ds_id).frame
+    c = effectiveness.per_cycle(df, req.theta21, req.theta22, req.theta11, req.m_ratio)
+    origin = df.index[0]
+    periods = []
+    for p in effectiveness.periods(c):
+        p["start"] = p["start"].isoformat()
+        p["end"] = p["end"].isoformat()
+        periods.append(EffectivenessPeriod(**p))
+    return EffectivenessResponse(
+        hours=series.values((c.index - origin).total_seconds() / 3600, 3),
+        eta_t=series.values(c["eta_t"], 4), eta_x=series.values(c["eta_x"], 4),
+        compressor=[bool(v) for v in c["compressor"]], t_out=series.values(c["t_out"], 2),
+        periods=periods,
+        origin=origin.isoformat(),
+    )

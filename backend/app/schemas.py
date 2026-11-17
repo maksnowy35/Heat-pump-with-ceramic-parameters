@@ -312,6 +312,7 @@ class CopTPoint(BaseModel):
     p_comp: Num
     valid: int
     blocks: int
+    u_rel: Num = None          # combined standard uncertainty of cop_total, relative (GUM)
 
 
 class ExportRequest(BaseModel):
@@ -321,3 +322,79 @@ class ExportRequest(BaseModel):
     format: Literal["svg", "png", "pdf"] = "svg"
     lang: Literal["pl", "en"] = "pl"
     cop: CopParams = CopParams()
+
+
+class InstrumentLimits(BaseModel):
+    t_limit: float = Field(0.425, ge=0, le=5, description="K")
+    rh_limit: float = Field(0.03, ge=0, le=0.2, description="fraction, 20-80 % RH")
+    rh_limit_outside: float = Field(0.045, ge=0, le=0.2)
+    flow_limit_rel: float = Field(0.05, ge=0, le=0.5)
+    p_limit_w: float = Field(3.0, ge=0, le=500)
+    aux_limit_w: float = Field(0.0, ge=0, le=500)
+
+
+class UncertaintyRequest(BaseModel):
+    start: datetime
+    minutes: float = Field(30, gt=0, le=24 * 60)
+    cop: CopParams = CopParams()
+    instruments: InstrumentLimits = InstrumentLimits()
+    n: int = Field(2000, ge=100, le=20000, description="Monte Carlo draws")
+
+
+class BudgetRow(BaseModel):
+    input: str
+    distribution: str
+    u: float
+    sensitivity: float
+    unit: str
+    rel_cop: float
+    share: float
+
+
+class MonteCarloOut(BaseModel):
+    n: int
+    mean: float
+    std: float
+    low: float
+    high: float
+    edges: list[float]
+    counts: list[int]
+
+
+class UncertaintyResponse(BaseModel):
+    q_kwh: float
+    w_kwh: float
+    heating_kw: float
+    cop: float
+    cop_comp: float
+    u_rel: float
+    u_rel_comp: float
+    u_rel_q: float
+    rows: list[BudgetRow]
+    monte_carlo: MonteCarloOut
+
+
+class EffectivenessRequest(BaseModel):
+    theta21: str = Field("t3", pattern="^t[1-5]$", description="outdoor air entering, supply half-cycle")
+    theta22: str = Field("t2", pattern="^t[1-5]$", description="supply air leaving towards the room")
+    theta11: str = Field("t1", pattern="^t[1-5]$", description="room air entering, exhaust half-cycle")
+    m_ratio: float = Field(1.0, gt=0, le=2)
+
+
+class EffectivenessPeriod(BaseModel):
+    start: str
+    end: str
+    cycles: int
+    eta_t: float
+    eta_x: float
+    t_out: float
+
+
+class EffectivenessResponse(BaseModel):
+    hours: list[Num]
+    eta_t: list[Num]
+    eta_x: list[Num]
+    compressor: list[bool]
+    t_out: list[Num]
+    periods: list[EffectivenessPeriod]
+    origin: str
