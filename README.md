@@ -32,6 +32,8 @@ switchable mode.
 | **30-minute window** | T, RH and enthalpy at the five points, pressures, running COP, R290 saturation temperatures and superheat. | `wszystkie_wykr_2.py`, `dodatkowe_COP.py`, `wszystkieBezCOP2.py` |
 | **One cycle** | One 120 s cycle second by second, heating capacity and power, the cycle COP. | `120sPRZEDZIALY_new.py` |
 | **COP in 2-minute blocks** | The COP plots of the thesis, with and without the fan and automation; untrusted blocks marked. COP against outdoor temperature over the steady windows. | `cop_blokowe30minTEST.py`, `cop_blok30min_nowszy.py` |
+| **Uncertainty** | GUM budget of the COP of a window from the instrument limit errors, checked by Monte Carlo; error bars on COP against T3. | the uncertainty analysis of the paper, done by hand |
+| **Regenerator in the record** | Temperature and moisture effectiveness cycle by cycle (PN-EN 13141-8); the regenerator alone where the compressor is off. | Eq. (2) of the paper |
 | **NTC characteristic** | Current or resistance to temperature: the datasheet table, Beta and Steinhart–Hart fits, B constants. | `NTC5k_characterisitc.py` |
 | **Modbus RTU** | Find the controller on the RS-485 bus, read and write registers, every frame byte by byte with its CRC. A simulated controller when no port is configured. | `szukanie_modnusa.py`, `Zmiana_rejestrow.py` |
 | **Ceramic regenerator** | Channel geometry, heat transfer, pressure drop, fan power and time constants of the blocks, next to the values printed in the thesis. | section 4.4 of the thesis |
@@ -74,6 +76,11 @@ Q = \dot m\,(i_2 - i_3)\,\Delta t, \qquad W = (P_{comp} + P_{aux})\,\Delta t, \q
 ```
 
 A block is trusted when its highest compressor setpoint is at least 0.20 and its COP lies between 1.5 and 12.
+
+Uncertainty follows the GUM: the limit errors of the instruments are rectangular, $`u = a/\sqrt 3`$, and a sensor error
+is the same in every sample, so it enters once with its sensitivity summed over the window. For the instruments of the
+stand the COP of a 30-minute window comes out at about ±10 % (k = 2), mostly from the air flow and the humidity – the
+same picture as in the paper – and a Monte Carlo run over the same errors agrees with the linear result.
 
 <p align="center"><img src="docs/img/cop.png" alt="COP in 2-minute blocks" width="900"></p>
 
@@ -157,7 +164,9 @@ Everything is plain JSON under `/api/v1` (OpenAPI docs at `/docs`):
 | `POST /datasets/{id}/window` | all channels, enthalpies, running COP, superheat for a window or one cycle |
 | `GET /datasets/{id}/phases`, `POST …/phases/preview`, `POST …/phases/apply` | rebuild the supply/exhaust flags |
 | `POST /datasets/{id}/windows/check`, `GET …/windows/suggest` | measurement windows |
-| `POST /datasets/{id}/cop-vs-tout` | COP against outdoor temperature |
+| `POST /datasets/{id}/cop-vs-tout` | COP against outdoor temperature, with U (k = 2) |
+| `POST /datasets/{id}/uncertainty` | GUM budget and Monte Carlo for a window |
+| `POST /datasets/{id}/effectiveness` | regenerator effectiveness per cycle |
 | `POST /ntc` | NTC characteristic |
 | `GET /modbus`, `POST /modbus/read`, `/write`, `/scan` | Modbus RTU |
 | `POST /regenerator` | ceramic regenerator |

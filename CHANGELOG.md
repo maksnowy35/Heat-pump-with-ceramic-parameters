@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.0]
+
+### Added
+- uncertainty of the COP of a window (`POST /api/v1/datasets/{id}/uncertainty`): GUM budget from the limit errors of
+  the instruments (Table 1 of the paper), each sensor as a bias with its sensitivity summed over the window, checked
+  by Monte Carlo (JCGM 101); limits editable to see what a better instrument would give
+- error bars (U, k = 2) on COP against outdoor temperature
+- temperature and moisture effectiveness of the regenerator per cycle, PN-EN 13141-8
+  (`POST /api/v1/datasets/{id}/effectiveness`), with the periods of the regenerator alone (compressor off)
+- grouped drop-down navigation: data, analysis, lab, reference
+
+### Changed
+- the synthetic record recovers more heat with the compressor off (about 90 %, as measured in the paper)
+
 ## [0.3.0]
 
 ### Added
