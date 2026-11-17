@@ -33,6 +33,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/cop/cop').then(m => m.CopPage),
   },
   {
+    path: 'uncertainty',
+    title: 'HeatFlip · Uncertainty',
+    loadComponent: () => import('./pages/uncertainty/uncertainty').then(m => m.UncertaintyPage),
+  },
+  {
+    path: 'effectiveness',
+    title: 'HeatFlip · Regenerator in the record',
+    loadComponent: () => import('./pages/effectiveness/effectiveness').then(m => m.EffectivenessPage),
+  },
+  {
     path: 'ntc',
     title: 'HeatFlip · NTC characteristic',
     loadComponent: () => import('./pages/ntc/ntc').then(m => m.NtcPage),
