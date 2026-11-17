@@ -91,8 +91,16 @@ export class CopPage {
       thesis.x.push(t, t, t);
       thesis.y.push(lo, hi, null);
     }
+    const bars: Series = { label: 'U (k = 2)', color: COP_TOTAL_COLOR, x: [], y: [], width: 1.5 };
+    for (const p of pts) {
+      if (p.cop_total === null || p.u_rel === null) continue;
+      const u = 2 * p.u_rel * p.cop_total;
+      bars.x.push(p.t_out!, p.t_out!, p.t_out!);
+      bars.y.push(p.cop_total - u, p.cop_total + u, null);
+    }
     return [
       thesis,
+      bars,
       { label: 'COP with fan and automation', color: COP_TOTAL_COLOR, x: pts.map(p => p.t_out!), y: pts.map(p => p.cop_total), points: 5, line: false },
       { label: 'COP, compressor alone', color: COP_COLOR, x: pts.map(p => p.t_out!), y: pts.map(p => p.cop), points: 4, line: false },
     ];

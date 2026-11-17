@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import {
   BlocksResponse, Candidate, CopTPoint, ModbusExchange, ModbusStatus, NtcResponse, RegeneratorRequest,
-  RegeneratorResponse, ScanHit, CopParams, Coverage, CumulativeResponse, DatasetInfo, PhasePlan, PhasePreview,
+  RegeneratorResponse, ScanHit, EffectivenessResponse, InstrumentLimits, UncertaintyResponse, CopParams, Coverage, CumulativeResponse, DatasetInfo, PhasePlan, PhasePreview,
   PhaseSuggestion, WindowResponse,
 } from './models';
 
@@ -87,6 +87,14 @@ export class Api {
 
   regenerator(req: RegeneratorRequest): Observable<RegeneratorResponse> {
     return this.http.post<RegeneratorResponse>(`${this.base}/regenerator`, req);
+  }
+
+  uncertainty(id: string, start: string, minutes: number, cop: CopParams, instruments: InstrumentLimits, n = 2000): Observable<UncertaintyResponse> {
+    return this.http.post<UncertaintyResponse>(`${this.base}/datasets/${id}/uncertainty`, { start, minutes, cop, instruments, n });
+  }
+
+  effectiveness(id: string, body: { theta21: string; theta22: string; theta11: string; m_ratio: number }): Observable<EffectivenessResponse> {
+    return this.http.post<EffectivenessResponse>(`${this.base}/datasets/${id}/effectiveness`, body);
   }
 
   exportFile(id: string, kind: 'figures' | 'xlsx', body: ExportBody): Observable<Blob> {

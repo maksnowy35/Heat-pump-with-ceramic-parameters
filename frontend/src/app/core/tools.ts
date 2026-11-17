@@ -272,6 +272,48 @@ export const TOOLS: ToolInfo[] = [
     ],
     scripts: ['the python_test/runN folders of every plotting script'],
   },
+  {
+    id: 'uncertainty',
+    title: 'Uncertainty',
+    route: '/uncertainty',
+    group: 'analysis',
+    lead: 'How sure the COP of a window is, from the accuracy of the instruments – by the GUM and by Monte Carlo.',
+    what:
+      'Every instrument on the stand has a limit error (Table 1 of the paper). This tool propagates them to the heat, the ' +
+      'electrical energy and the COP of the window, and shows which instrument the result depends on most.',
+    how: [
+      'Limit errors are read as rectangular distributions, u = a/√3 (GUM, JCGM 100).',
+      'A calibration error is the same in every sample, so each sensor enters as one bias; its sensitivity is summed over the samples of the window.',
+      'Sensitivities of the enthalpy to T and RH are taken numerically at every sample; RH uses ±3 % between 20 and 80 % RH and ±4.5 % outside.',
+      'Monte Carlo (JCGM 101) draws the biases 2000 times and recomputes the COP; the histogram and the 95 % interval check the linear GUM result.',
+      'Change the limits to see what a better flowmeter or humidity sensor would give.',
+    ],
+    formulas: [
+      'u_rel(COP)² = u_rel(Q)² + u_rel(W)²',
+      'u(Q)ᵢ = |∂Q/∂xᵢ| · u(xᵢ),   ∂Q/∂T₂ = ṁ · Σ (∂i/∂t)(t₂, φ₂) · Δt',
+      'U = k · u,  k = 2',
+    ],
+    scripts: ['the uncertainty analysis of the paper (±8.9 %, k = 2), done by hand'],
+  },
+  {
+    id: 'effectiveness',
+    title: 'Regenerator in the record',
+    route: '/effectiveness',
+    group: 'analysis',
+    lead: 'Temperature and moisture effectiveness of the ceramic regenerator, cycle by cycle (PN-EN 13141-8).',
+    what:
+      'When the compressor is off the unit is a plain regenerative ventilator, and the record shows how much of the ' +
+      'room-to-outdoor temperature difference the ceramic gives back to the fresh air.',
+    how: [
+      'Every cycle is split into its supply and exhaust half-cycle.',
+      'θ₂₁: outdoor air entering (T3 in the supply half-cycle). θ₂₂: supply air towards the room (T2). θ₁₁: room air entering (T1 in the exhaust half-cycle). Choose other points if the sensors sit elsewhere.',
+      'Cycles with the compressor running are shown too, but there the condenser heats the supply air as well, so the value is the apparent effectiveness of the whole unit.',
+      'Periods of at least 10 cycles with the compressor off are listed with the median effectiveness.',
+      'The same expression with the humidity ratio x gives the moisture recovery.',
+    ],
+    formulas: ['η_θ = ∫(θ₂₂ − θ₂₁)dt / ∫(θ₁₁ − θ₂₁)dt · ṁ₂₂/ṁ₁₁'],
+    scripts: ['Eq. (2) of the paper, PN-EN 13141-8 (measured separately, not from these scripts)'],
+  },
 ];
 
 export function tool(id: string): ToolInfo {

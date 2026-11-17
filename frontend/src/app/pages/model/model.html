@@ -49,7 +49,14 @@
     <article>
       <h3>6 · Regenerator effectiveness (reference)</h3>
       <code>η_θ = ∫(θ₂₂ − θ₂₁)dt / ∫(θ₁₁ − θ₂₁)dt · ṁ₂₂/ṁ₁₁</code>
-      <p>PN-EN 13141-8, as used in the paper for the runs of the regenerator alone (> 90 % at −15…+7 °C). The heat pump records in this app do not separate the regenerator, so η is not computed here.</p>
+      <p>PN-EN 13141-8, as in the paper for the runs of the regenerator alone (> 90 % at −15…+7 °C). Computed cycle by cycle; the regenerator alone shows where the compressor is off.</p>
+    </article>
+    <article>
+      <h3>7 · Uncertainty</h3>
+      <code>u = a/√3   (limit error a, rectangular)</code>
+      <code>u_rel(COP)² = Σ (∂COP/∂xᵢ · u(xᵢ) / COP)²</code>
+      <code>U = 2·u_c;  Monte Carlo check (JCGM 101)</code>
+      <p>Sensor errors are biases, the same in every sample of a window, so they do not average out; each enters once with its sensitivity summed over the samples.</p>
     </article>
   </div>
 </section>

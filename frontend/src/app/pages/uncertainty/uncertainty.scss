@@ -1,0 +1,33 @@
+h3 {
+  font-size: 1rem;
+  margin: 1rem 0 0.4rem;
+}
+
+.budget small {
+  color: var(--steel);
+}
+
+.share {
+  display: inline-block;
+  width: 90px;
+  height: 7px;
+  background: var(--rule);
+  border-radius: 3px;
+  vertical-align: middle;
+  overflow: hidden;
+
+  i {
+    display: block;
+    height: 100%;
+    background: var(--ochre);
+  }
+}
+
+.total td {
+  font-weight: 600;
+  border-top: 1px solid var(--ink);
+}
+
+.mc {
+  margin-top: 1.4rem;
+}

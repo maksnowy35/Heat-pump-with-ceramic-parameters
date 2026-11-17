@@ -1,0 +1,67 @@
+<app-tool-head id="uncertainty" />
+<app-dataset-bar />
+
+<div class="layout">
+  <aside class="controls" aria-label="Window and instruments">
+    <app-window-picker />
+    <fieldset>
+      <legend>Limit errors</legend>
+      <label class="field"><span>Temperature, ± K</span>
+        <input type="number" min="0" step="0.05" [value]="limits().t_limit" (change)="set('t_limit', $event)"></label>
+      <label class="field"><span>Humidity 20–80 %, ± % RH</span>
+        <input type="number" min="0" step="0.5" [value]="limits().rh_limit * 100" (change)="set('rh_limit', $event, 100)"></label>
+      <label class="field"><span>Humidity outside, ± % RH</span>
+        <input type="number" min="0" step="0.5" [value]="limits().rh_limit_outside * 100" (change)="set('rh_limit_outside', $event, 100)"></label>
+      <label class="field"><span>Air flow, ± %</span>
+        <input type="number" min="0" step="0.5" [value]="limits().flow_limit_rel * 100" (change)="set('flow_limit_rel', $event, 100)"></label>
+      <label class="field"><span>Compressor power, ± W</span>
+        <input type="number" min="0" step="1" [value]="limits().p_limit_w" (change)="set('p_limit_w', $event)"></label>
+      <label class="field"><span>Constant power, ± W</span>
+        <input type="number" min="0" step="5" [value]="limits().aux_limit_w" (change)="set('aux_limit_w', $event)"></label>
+      @if (!isPaper()) { <button type="button" (click)="reset()">back to Table 1 of the paper</button> }
+    </fieldset>
+  </aside>
+
+  <section class="main">
+    @if (error(); as e) { <p class="error">{{ e }}</p> }
+    @if (data(); as d) {
+      <header class="readout">
+        <p class="big">COP {{ fix(d.cop) }} ± {{ fix(2 * d.u_rel * d.cop) }} <small>U, k = 2 ({{ pct(2 * d.u_rel, 1) }})</small></p>
+        <p>
+          heating {{ fix(d.heating_kw, 2) }} kW ± {{ pct(2 * d.u_rel_q, 1) }} · compressor alone {{ fix(d.cop_comp) }} ± {{ fix(2 * d.u_rel_comp * d.cop_comp) }} ·
+          Monte Carlo 95 %: {{ fix(d.monte_carlo.low) }} … {{ fix(d.monte_carlo.high) }}
+        </p>
+      </header>
+
+      <h3>Uncertainty budget of the COP with the constant power</h3>
+      <div class="table-wrap">
+        <table class="data budget">
+          <thead>
+            <tr><th class="l">Input</th><th class="l">Distribution</th><th>u</th><th>Sensitivity</th>
+              <th>u<sub>rel</sub>(COP)</th><th class="l">Share of u²</th></tr>
+          </thead>
+          <tbody>
+            @for (r of d.rows; track r.input) {
+              <tr>
+                <td class="l">{{ r.input }}</td><td class="l">{{ r.distribution }}</td><td>{{ num(r.u) }}</td>
+                <td>{{ num(r.sensitivity) }} <small>{{ r.unit }}</small></td><td>{{ pct(r.rel_cop, 2) }}</td>
+                <td class="l"><span class="share"><i [style.width.%]="r.share * 100"></i></span> {{ pct(r.share) }}</td>
+              </tr>
+            }
+            <tr class="total"><td class="l" colspan="4">combined, u<sub>c</sub></td><td>{{ pct(d.u_rel, 2) }}</td><td class="l">U = 2u<sub>c</sub> = {{ pct(2 * d.u_rel, 1) }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="figure mc">
+        <h3>Monte Carlo, {{ d.monte_carlo.n.toLocaleString('en-US') }} draws of the sensor errors</h3>
+        <app-chart [series]="histogram()" [markers]="markers()" xLabel="COP [-]" yLabel="share of draws" [yMin]="0"
+                   [legend]="false" [height]="260" ariaLabel="Monte Carlo distribution of the COP" />
+        <p class="note">
+          Standard deviation {{ pct(d.monte_carlo.std / d.monte_carlo.mean, 2) }} against {{ pct(d.u_rel, 2) }} from the GUM:
+          the linear propagation holds for these errors.
+        </p>
+      </div>
+    }
+  </section>
+</div>

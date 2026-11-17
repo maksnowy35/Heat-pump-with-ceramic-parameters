@@ -66,12 +66,13 @@
     </div>
     <div class="table-wrap">
       <table class="data">
-        <thead><tr><th class="l">Window</th><th>T3 [°C]</th><th>COP</th><th>COP<sub>comp</sub></th><th>P<sub>comp</sub> [W]</th><th>Blocks</th></tr></thead>
+        <thead><tr><th class="l">Window</th><th>T3 [°C]</th><th>COP</th><th>U, k = 2</th><th>COP<sub>comp</sub></th><th>P<sub>comp</sub> [W]</th><th>Blocks</th></tr></thead>
         <tbody>
           @for (p of copT(); track p.start) {
             <tr>
               <td class="l"><a routerLink="/cop" [queryParams]="{ start: p.start, minutes: 30 }" (click)="sel.use(p.start, 30)">{{ stamp(p.start).slice(0, 16) }}</a></td>
-              <td>{{ fix(p.t_out, 1) }}</td><td>{{ fix(p.cop_total) }}</td><td>{{ fix(p.cop) }}</td><td>{{ fix(p.p_comp, 0) }}</td>
+              <td>{{ fix(p.t_out, 1) }}</td><td>{{ fix(p.cop_total) }}</td>
+              <td>@if (p.u_rel !== null && p.cop_total !== null) { ±{{ fix(2 * p.u_rel * p.cop_total) }} }</td><td>{{ fix(p.cop) }}</td><td>{{ fix(p.p_comp, 0) }}</td>
               <td>{{ p.valid }}/{{ p.blocks }}</td>
             </tr>
           }

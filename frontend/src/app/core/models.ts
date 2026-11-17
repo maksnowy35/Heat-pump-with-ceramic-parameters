@@ -161,6 +161,7 @@ export interface CopTPoint {
   p_comp: Num;
   valid: number;
   blocks: number;
+  u_rel: Num;
 }
 
 export interface NtcModel {
@@ -229,4 +230,50 @@ export interface RegeneratorResponse {
   curve_t: number[];
   captured_tau: number[];
   captured_bed: number[];
+}
+
+export interface InstrumentLimits {
+  t_limit: number;
+  rh_limit: number;
+  rh_limit_outside: number;
+  flow_limit_rel: number;
+  p_limit_w: number;
+  aux_limit_w: number;
+}
+
+export const PAPER_INSTRUMENTS: InstrumentLimits = {
+  t_limit: 0.425, rh_limit: 0.03, rh_limit_outside: 0.045, flow_limit_rel: 0.05, p_limit_w: 3, aux_limit_w: 0,
+};
+
+export interface BudgetRow {
+  input: string;
+  distribution: string;
+  u: number;
+  sensitivity: number;
+  unit: string;
+  rel_cop: number;
+  share: number;
+}
+
+export interface UncertaintyResponse {
+  q_kwh: number;
+  w_kwh: number;
+  heating_kw: number;
+  cop: number;
+  cop_comp: number;
+  u_rel: number;
+  u_rel_comp: number;
+  u_rel_q: number;
+  rows: BudgetRow[];
+  monte_carlo: { n: number; mean: number; std: number; low: number; high: number; edges: number[]; counts: number[] };
+}
+
+export interface EffectivenessResponse {
+  hours: Num[];
+  eta_t: Num[];
+  eta_x: Num[];
+  compressor: boolean[];
+  t_out: Num[];
+  periods: { start: string; end: string; cycles: number; eta_t: number; eta_x: number; t_out: number }[];
+  origin: string;
 }

@@ -1,0 +1,47 @@
+<app-tool-head id="effectiveness" />
+<app-dataset-bar />
+
+<div class="layout">
+  <aside class="controls" aria-label="Measuring points">
+    <fieldset>
+      <legend>Measuring points</legend>
+      @for (p of [['theta21', 'θ₂₁ outdoor air in'], ['theta22', 'θ₂₂ supply air out'], ['theta11', 'θ₁₁ room air in']]; track p[0]) {
+        <label class="field"><span>{{ p[1] }}</span>
+          <select [value]="$any(this)[p[0]]()" (change)="setPoint($any(p[0]), $event)">
+            @for (t of points; track t) { <option [value]="t" [selected]="$any(this)[p[0]]() === t">{{ t.toUpperCase() }}</option> }
+          </select>
+        </label>
+      }
+      <label class="check"><input type="checkbox" [checked]="showOn()" (change)="showOn.set($any($event.target).checked)">
+        show cycles with the compressor on</label>
+    </fieldset>
+  </aside>
+
+  <section class="main">
+    @if (error(); as e) { <p class="error">{{ e }}</p> }
+    @if (data(); as d) {
+      @if (d.periods.length) {
+        <header class="readout">
+          <p class="big">η = {{ pct(d.periods[0].eta_t, 1) }} <small>temperature effectiveness, regenerator alone</small></p>
+          <p>moisture recovery {{ pct(d.periods[0].eta_x, 0) }} · T3 {{ fix(d.periods[0].t_out, 1) }} °C · {{ d.periods[0].cycles }} cycles with the compressor off</p>
+        </header>
+      } @else {
+        <p class="note">No period of 10 or more cycles with the compressor off in this record.</p>
+      }
+      <app-chart [series]="series()" [bands]="bands()" xLabel="Operating time [h]" yLabel="η [-]" [yMin]="0"
+                 [yMax]="showOn() ? 2 : 1.1" [xMin]="0" [xMax]="lastHour()" [height]="320" ariaLabel="Effectiveness per cycle" />
+      <p class="note">One point per cycle. With the compressor running the condenser heats the supply air too, so the ratio goes above 1 – it is not the regenerator alone.</p>
+      @if (d.periods.length) {
+        <table class="data">
+          <thead><tr><th class="l">Compressor off</th><th>Cycles</th><th>T3 [°C]</th><th>η temperature</th><th>η moisture</th></tr></thead>
+          <tbody>
+            @for (p of d.periods; track p.start) {
+              <tr><td class="l">{{ stamp(p.start) }} – {{ stamp(p.end).slice(11) }}</td><td>{{ p.cycles }}</td><td>{{ fix(p.t_out, 1) }}</td>
+                <td>{{ pct(p.eta_t, 1) }}</td><td>{{ pct(p.eta_x, 1) }}</td></tr>
+            }
+          </tbody>
+        </table>
+      }
+    }
+  </section>
+</div>

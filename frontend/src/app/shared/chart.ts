@@ -37,6 +37,8 @@ export interface Marker {
   y?: number;
   label?: string;
   color?: string;
+  /** label row, to keep labels of close markers apart */
+  row?: number;
 }
 
 interface Overlay {
@@ -87,7 +89,7 @@ const overlayPlugin: Plugin = {
         ctx.stroke();
         if (m.label) {
           ctx.textAlign = px > (a.left + a.right) / 2 ? 'right' : 'left';
-          ctx.fillText(m.label, px + (ctx.textAlign === 'right' ? -6 : 6), a.top + 14);
+          ctx.fillText(m.label, px + (ctx.textAlign === 'right' ? -6 : 6), a.top + 14 + (m.row ?? 0) * 15);
         }
       } else if (m.y !== undefined) {
         const py = scales['y'].getPixelForValue(m.y);
